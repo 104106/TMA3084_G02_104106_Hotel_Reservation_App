@@ -1,17 +1,16 @@
-# lesson_08_widgets
+# Hotel Reservation App [![CI](https://github.com/104106/TMA3084_G02_104106_Hotel_Reservation_App/actions/workflows/ci.yml/badge.svg)](https://github.com/104106/TMA3084_G02_104106_Hotel_Reservation_App/actions/workflows/ci.yml)
 
-A new Flutter project.
+**Course:** TMA3084 Software Engineering Laboratory (Group G02)  
+**Student:** Fabian Anak Sudin (104106)  
+**Lab:** Lab 06 — Lesson 08 (Visual, Behavioral, and Motion-Rich Widgets & CI Coverage)
 
-## Getting Started
+## Overview
+A customized Flutter hotel reservation prototype (**Borneo Emerald Suites**) featuring validated booking inputs, interactive room preference selection, smooth state-driven animations, automated unit and widget test suites, and GitHub Actions CI with a 60% line-coverage gate.
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Running Locally
+```bash
+flutter pub get
+flutter analyze
+flutter test --coverage
+flutter run
+```

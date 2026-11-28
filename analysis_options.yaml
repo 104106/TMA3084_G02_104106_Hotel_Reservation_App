@@ -1,9 +1,7 @@
-# Analyzer settings for the slide demos.
-# The demos follow the slides, so no extra lint rules are switched on here.
 analyzer:
   errors:
-    # The slides show the plain code; the tools may still suggest small style changes.
     unused_import: warning
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**

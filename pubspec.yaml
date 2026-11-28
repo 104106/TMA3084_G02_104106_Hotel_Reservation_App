@@ -1,7 +1,7 @@
 name: hotel_reservation_app
-description: "TMA3084 Group 02, Lab 06 Lesson 08: Hotel Reservation App Starter."
+description: "TMA3084 Group 02, Lab 06 Lesson 08: Customized Hotel Reservation App with validation tests and CI coverage."
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+1
 
 environment:
   sdk: ^3.10.0

@@ -8,6 +8,7 @@ class RoomType {
     required this.name,
     required this.icon,
     required this.description,
+    required this.pricePerNight,
     this.isExpanded = false,
   });
 
@@ -15,6 +16,7 @@ class RoomType {
   final String name;
   final IconData icon;
   final String description;
+  final int pricePerNight;
   bool isExpanded;
 }
 
@@ -25,6 +27,7 @@ List<RoomType> buildRooms(RoomPreference preferred) {
       name: 'Single Room',
       icon: Icons.single_bed,
       description: 'One guest, one single bed, garden view. RM 140 per night.',
+      pricePerNight: 140,
       isExpanded: preferred == RoomPreference.single,
     ),
     RoomType(
@@ -32,6 +35,7 @@ List<RoomType> buildRooms(RoomPreference preferred) {
       name: 'Double Room',
       icon: Icons.bed,
       description: 'Two guests, one double bed, city view. RM 180 per night.',
+      pricePerNight: 180,
       isExpanded: preferred == RoomPreference.double,
     ),
     RoomType(
@@ -39,6 +43,7 @@ List<RoomType> buildRooms(RoomPreference preferred) {
       name: 'Family Room',
       icon: Icons.family_restroom,
       description: 'Four guests, two beds, living area. RM 260 per night.',
+      pricePerNight: 260,
       isExpanded: preferred == RoomPreference.family,
     ),
   ];

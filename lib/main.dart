@@ -8,11 +8,66 @@ class HotelReservationApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Visual Change 1: Custom Emerald & Warm Amber Hospitality Theme (Material 3)
+    const seedEmerald = Color(0xFF0F6B5B);
+    const warmAmber = Color(0xFFD97706);
+
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: seedEmerald,
+      primary: seedEmerald,
+      secondary: warmAmber,
+      surface: const Color(0xFFF6F9F8),
+    );
+
     return MaterialApp(
-      title: 'Hotel Reservation',
+      debugShowCheckedModeBanner: false,
+      title: 'Borneo Emerald Suites — Hotel Reservation',
       theme: ThemeData(
-        colorSchemeSeed: Colors.teal,
         useMaterial3: true,
+        colorScheme: colorScheme,
+        scaffoldBackgroundColor: const Color(0xFFF3F7F6),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: seedEmerald,
+          foregroundColor: Colors.white,
+          centerTitle: true,
+          elevation: 2,
+          titleTextStyle: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+            letterSpacing: 0.3,
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFB8D4CE)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: seedEmerald, width: 2),
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: seedEmerald,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+            ),
+          ),
+        ),
       ),
       home: const BookingFormPage(),
     );
