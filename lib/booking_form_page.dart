@@ -6,7 +6,9 @@ import 'room_type.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  final Future<void> Function(Map<String, dynamic> bookingData)? onSaveBooking;
+
+  const BookingFormPage({super.key, this.onSaveBooking});
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -70,7 +72,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     setState(() => _isSaving = true);
 
     try {
-      await FirebaseFirestore.instance.collection('bookings').add({
+      final bookingData = {
         'userId': user?.uid ?? 'guest',
         'userEmail': user?.email ?? '',
         'guestName': guest,
@@ -80,7 +82,15 @@ class _BookingFormPageState extends State<BookingFormPage> {
         'roomType': _room.name,
         'includeBreakfast': _breakfast,
         'createdAt': FieldValue.serverTimestamp(),
-      });
+      };
+
+      if (widget.onSaveBooking != null) {
+        await widget.onSaveBooking!(bookingData);
+      } else {
+        await FirebaseFirestore.instance
+            .collection('bookings')
+            .add(bookingData);
+      }
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
