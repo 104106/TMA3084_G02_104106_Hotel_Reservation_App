@@ -31,3 +31,10 @@ coverage/
 **/android/.gradle/
 *.jks
 *.keystore
+
+# Secrets & signing keys
+.env
+*.env
+**/key.properties
+*.jks
+*.keystore
