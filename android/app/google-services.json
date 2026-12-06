@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "948374468007",
+    "project_id": "borneo-emerald-suites-104106",
+    "storage_bucket": "borneo-emerald-suites-104106.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:948374468007:android:ea821feec4607695883282",
+        "android_client_info": {
+          "package_name": "com.example.lesson_08_widgets"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtckaor9KG4YIz7nbdSqAF_2EVwkn9t2w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

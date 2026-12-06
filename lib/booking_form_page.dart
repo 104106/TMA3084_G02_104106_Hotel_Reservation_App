@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
@@ -20,6 +22,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
   RoomPreference _room = RoomPreference.double;
   bool _breakfast = false;
   bool _accepted = false;
+  bool _isSaving = false;
   String? _dateError;
   String? _policyError;
 
@@ -45,7 +48,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
@@ -58,27 +61,59 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (!formIsValid || dateError != null || policyError != null) return;
 
     final guest = _nameController.text.trim();
-    final checkInText =
-        MaterialLocalizations.of(context).formatShortDate(_checkIn!);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF0F6B5B),
-        content: Text('Booking saved for $guest'),
-      ),
-    );
-
-    Navigator.push(
+    final phone = _phoneController.text.trim();
+    final checkInText = MaterialLocalizations.of(
       context,
-      MaterialPageRoute<void>(
-        builder: (_) => RoomListPage(
-          preferred: _room,
-          guests: _guests.round(),
-          checkIn: checkInText,
+    ).formatShortDate(_checkIn!);
+    final user = FirebaseAuth.instance.currentUser;
+
+    setState(() => _isSaving = true);
+
+    try {
+      await FirebaseFirestore.instance.collection('bookings').add({
+        'userId': user?.uid ?? 'guest',
+        'userEmail': user?.email ?? '',
+        'guestName': guest,
+        'phone': phone,
+        'checkInDate': checkInText,
+        'guests': _guests.round(),
+        'roomType': _room.name,
+        'includeBreakfast': _breakfast,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF0F6B5B),
+          content: Text('Booking saved to Firestore for $guest'),
         ),
-      ),
-    );
+      );
+
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => RoomListPage(
+            preferred: _room,
+            guests: _guests.round(),
+            checkIn: checkInText,
+          ),
+        ),
+      );
+    } on FirebaseException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red.shade700,
+          content: Text('Firestore error: ${e.message ?? e.code}'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
 
   String _roomLabel(RoomPreference pref) {
@@ -95,6 +130,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final currentUser = FirebaseAuth.instance.currentUser;
     final errorStyle = TextStyle(
       color: theme.colorScheme.error,
       fontSize: 12,
@@ -104,10 +140,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Book a Room'),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 14),
-            child: Icon(Icons.villa_outlined),
+        actions: [
+          IconButton(
+            tooltip: 'Sign Out',
+            icon: const Icon(Icons.logout_rounded),
+            onPressed: () => FirebaseAuth.instance.signOut(),
           ),
         ],
       ),
@@ -119,7 +156,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Visual Change 2: Gradient Hospitality Header Banner Card
+              // Gradient Hospitality Header Banner Card
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -152,11 +189,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'Borneo Emerald Suites',
                             style: TextStyle(
                               color: Colors.white,
@@ -164,10 +201,12 @@ class _BookingFormPageState extends State<BookingFormPage> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
-                            'Kuching Waterfront • Instant Room Reservation',
-                            style: TextStyle(
+                            currentUser?.email != null
+                                ? 'Signed in as ${currentUser!.email}'
+                                : 'Kuching Waterfront • Instant Room Reservation',
+                            style: const TextStyle(
                               color: Color(0xFFE0F2F1),
                               fontSize: 12.5,
                             ),
@@ -180,7 +219,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
               ),
               const SizedBox(height: 16),
 
-              // Visual Change 3: Structured Elevation Card for Guest Details
+              // Card 1: Guest Details
               Card(
                 elevation: 2,
                 color: Colors.white,
@@ -195,8 +234,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.badge_outlined,
-                              color: Color(0xFF0F6B5B), size: 20),
+                          Icon(
+                            Icons.badge_outlined,
+                            color: Color(0xFF0F6B5B),
+                            size: 20,
+                          ),
                           SizedBox(width: 8),
                           Text(
                             'Guest Information',
@@ -248,8 +290,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.tune_rounded,
-                              color: Color(0xFF0F6B5B), size: 20),
+                          Icon(
+                            Icons.tune_rounded,
+                            color: Color(0xFF0F6B5B),
+                            size: 20,
+                          ),
                           SizedBox(width: 8),
                           Text(
                             'Stay Preferences',
@@ -262,8 +307,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
                         ],
                       ),
                       const SizedBox(height: 14),
-
-                      // Animation 1: AnimatedContainer highlights date box when selected or errored
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         curve: Curves.easeInOut,
@@ -272,15 +315,15 @@ class _BookingFormPageState extends State<BookingFormPage> {
                           color: _dateError != null
                               ? const Color(0xFFFEF2F2)
                               : (_checkIn != null
-                                  ? const Color(0xFFE6F4F1)
-                                  : const Color(0xFFF8FAFC)),
+                                    ? const Color(0xFFE6F4F1)
+                                    : const Color(0xFFF8FAFC)),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: _dateError != null
                                 ? theme.colorScheme.error
                                 : (_checkIn != null
-                                    ? const Color(0xFF0F6B5B)
-                                    : const Color(0xFFCBD5E1)),
+                                      ? const Color(0xFF0F6B5B)
+                                      : const Color(0xFFCBD5E1)),
                             width: _checkIn != null ? 1.5 : 1.0,
                           ),
                         ),
@@ -294,26 +337,26 @@ class _BookingFormPageState extends State<BookingFormPage> {
                           label: Text(
                             _checkIn == null
                                 ? 'Choose check-in date'
-                                : MaterialLocalizations.of(context)
-                                    .formatShortDate(_checkIn!),
+                                : MaterialLocalizations.of(
+                                    context,
+                                  ).formatShortDate(_checkIn!),
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
                       ),
-
-                      // Animation 2: AnimatedSwitcher for smooth error appearance/disappearance
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 250),
                         child: _dateError != null
                             ? Padding(
                                 key: ValueKey(_dateError),
-                                padding:
-                                    const EdgeInsets.only(top: 6, left: 12),
+                                padding: const EdgeInsets.only(
+                                  top: 6,
+                                  left: 12,
+                                ),
                                 child: Text(_dateError!, style: errorStyle),
                               )
                             : const SizedBox.shrink(),
                       ),
-
                       const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -327,7 +370,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFFEF3C7),
                               borderRadius: BorderRadius.circular(20),
@@ -377,8 +422,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
                       const SizedBox(height: 12),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        secondary: const Icon(Icons.free_breakfast_outlined,
-                            color: Color(0xFFD97706)),
+                        secondary: const Icon(
+                          Icons.free_breakfast_outlined,
+                          color: Color(0xFFD97706),
+                        ),
                         title: const Text('Include breakfast'),
                         subtitle: const Text('Buffet breakfast (+RM 25/night)'),
                         value: _breakfast,
@@ -414,10 +461,129 @@ class _BookingFormPageState extends State<BookingFormPage> {
               ),
               const SizedBox(height: 12),
               FilledButton.icon(
-                onPressed: _submit,
-                icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Reserve'),
+                onPressed: _isSaving ? null : _submit,
+                icon: _isSaving
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.check_circle_outline),
+                label: Text(_isSaving ? 'Saving...' : 'Reserve'),
               ),
+
+              // Live Cloud Firestore Reservations Stream (Part A.3 Read)
+              if (currentUser != null) ...[
+                const SizedBox(height: 24),
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.cloud_done_outlined,
+                      color: Color(0xFF0F6B5B),
+                      size: 20,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      'Saved Cloud Reservations',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF0F6B5B),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                StreamBuilder(
+                  stream: FirebaseFirestore.instance
+                      .collection('bookings')
+                      .where('userId', isEqualTo: currentUser.uid)
+                      .snapshots(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: CircularProgressIndicator(),
+                        ),
+                      );
+                    }
+                    if (snapshot.hasError) {
+                      return Text(
+                        'Error loading bookings: ${snapshot.error}',
+                        style: errorStyle,
+                      );
+                    }
+                    final docs = snapshot.data?.docs ?? [];
+                    if (docs.isEmpty) {
+                      return Card(
+                        color: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: const BorderSide(color: Color(0xFFD9EAE6)),
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text(
+                            'No reservations saved yet. Fill out the form above and tap Reserve.',
+                            style: TextStyle(color: Colors.black54),
+                          ),
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: docs.map((doc) {
+                        final data = doc.data();
+                        final guestName = data['guestName'] ?? 'Guest';
+                        final roomType = (data['roomType'] ?? 'double')
+                            .toString();
+                        final checkIn = data['checkInDate'] ?? '';
+                        final guests = data['guests'] ?? 1;
+                        final breakfast = data['includeBreakfast'] == true
+                            ? ' • Breakfast'
+                            : '';
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          color: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: const BorderSide(color: Color(0xFFD9EAE6)),
+                          ),
+                          child: ListTile(
+                            leading: const CircleAvatar(
+                              backgroundColor: Color(0xFFE6F4F1),
+                              child: Icon(
+                                Icons.hotel,
+                                color: Color(0xFF0F6B5B),
+                              ),
+                            ),
+                            title: Text(
+                              '$guestName (${roomType.toUpperCase()})',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Check-in: $checkIn • $guests guest(s)$breakfast',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Cancel booking',
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.redAccent,
+                              ),
+                              onPressed: () => doc.reference.delete(),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
+                ),
+              ],
             ],
           ),
         ),
