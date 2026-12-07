@@ -98,4 +98,25 @@ void main() {
 
     expect(find.text('Please enter your name'), findsNothing);
   });
+
+  testWidgets('AC6: estimated nightly total updates with room and breakfast', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+
+    expect(find.text('Estimated Total'), findsOneWidget);
+    expect(find.text('RM 180 / night'), findsOneWidget);
+
+    await tester.tap(find.text('Single'));
+    await tester.pump();
+    expect(find.text('RM 140 / night'), findsOneWidget);
+
+    await tester.tap(find.text('Family'));
+    await tester.pump();
+    expect(find.text('RM 260 / night'), findsOneWidget);
+
+    await tester.tap(find.text('Include breakfast'));
+    await tester.pump();
+    expect(find.text('RM 285 / night'), findsOneWidget);
+  });
 }
