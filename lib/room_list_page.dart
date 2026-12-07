@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'hotel_map_page.dart';
 import 'room_type.dart';
 
 class RoomListPage extends StatefulWidget {
@@ -28,11 +29,25 @@ class _RoomListPageState extends State<RoomListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final guestLabel = widget.guests == 1 ? '1 guest' : '${widget.guests} guests';
+    final guestLabel = widget.guests == 1
+        ? '1 guest'
+        : '${widget.guests} guests';
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Choose Your Room'),
+        actions: [
+          IconButton(
+            tooltip: 'View Hotels on Map',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const HotelMapPage()),
+              );
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -65,8 +80,10 @@ class _RoomListPageState extends State<RoomListPage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.event_available,
-                            color: Color(0xFF0F6B5B)),
+                        const Icon(
+                          Icons.event_available,
+                          color: Color(0xFF0F6B5B),
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Check-in ${widget.checkIn}',
@@ -79,7 +96,9 @@ class _RoomListPageState extends State<RoomListPage> {
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF0F6B5B),
                         borderRadius: BorderRadius.circular(20),
@@ -126,14 +145,17 @@ class _RoomListPageState extends State<RoomListPage> {
                           children: [
                             Text(
                               room.name,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w700),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             if (isRecommended) ...[
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 2),
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFFEF3C7),
                                   borderRadius: BorderRadius.circular(10),

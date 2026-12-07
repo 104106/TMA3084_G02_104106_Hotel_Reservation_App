@@ -1,5 +1,5 @@
 name: hotel_reservation_app
-description: "TMA3084 Group 02, Lab 06 Lesson 08: Customized Hotel Reservation App with validation tests and CI coverage."
+description: "TMA3084 Group 02, Lab 06 Lesson 08: Customized Hotel Reservation App with validation tests, animations, and CI coverage"
 publish_to: "none"
 version: 0.2.0+1
 
@@ -8,14 +8,20 @@ environment:
 
 dependencies:
   cloud_firestore: ^7.2.0
+  firebase_ai: ^5.2.0
   firebase_auth: ^7.1.0
   firebase_core: ^5.2.0
   flutter:
     sdk: flutter
+  flutter_map: ^8.4.0
+  geolocator: ^14.1.2
+  latlong2: ^0.10.1
 
 dev_dependencies:
   firebase_core_platform_interface: ^8.2.0
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
 flutter:

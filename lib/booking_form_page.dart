@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'hotel_map_page.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
@@ -137,6 +139,109 @@ class _BookingFormPageState extends State<BookingFormPage> {
     }
   }
 
+  Future<void> _showGeminiConciergeDialog() async {
+    final promptController = TextEditingController(
+      text:
+          'Which room is best for 2 guests with breakfast at Borneo Emerald Suites?',
+    );
+    String? answer;
+    bool isLoading = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Row(
+                children: [
+                  Icon(Icons.auto_awesome, color: Color(0xFF0F6B5B)),
+                  SizedBox(width: 8),
+                  Text('Gemini Hotel Concierge'),
+                ],
+              ),
+              content: SizedBox(
+                width: 420,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        controller: promptController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(
+                          labelText: 'Ask about rooms, rates, or your stay',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      if (isLoading)
+                        const Center(child: CircularProgressIndicator())
+                      else if (answer != null)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE6F4F1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(answer!),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Close'),
+                ),
+                FilledButton.icon(
+                  onPressed: isLoading
+                      ? null
+                      : () async {
+                          final question = promptController.text.trim();
+                          if (question.isEmpty) return;
+                          setDialogState(() {
+                            isLoading = true;
+                            answer = null;
+                          });
+                          try {
+                            final model = FirebaseAI.googleAI().generativeModel(
+                              model: 'gemini-3.5-flash-lite',
+                            );
+                            final response = await model.generateContent([
+                              Content.text(
+                                'You are the concise concierge for Borneo Emerald Suites in Kuching '
+                                '(Single RM 140/night, Double RM 180/night, Family RM 260/night, '
+                                'Buffet Breakfast +RM 25/night). '
+                                'Answer in 2-3 short sentences: $question',
+                              ),
+                            ]);
+                            setDialogState(() {
+                              answer = response.text ?? 'No response returned.';
+                            });
+                          } catch (e) {
+                            setDialogState(() {
+                              answer = 'Concierge error: $e';
+                            });
+                          } finally {
+                            setDialogState(() => isLoading = false);
+                          }
+                        },
+                  icon: const Icon(Icons.send),
+                  label: const Text('Ask Gemini'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    promptController.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -151,6 +256,21 @@ class _BookingFormPageState extends State<BookingFormPage> {
       appBar: AppBar(
         title: const Text('Book a Room'),
         actions: [
+          IconButton(
+            tooltip: 'Ask Gemini Concierge',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: _showGeminiConciergeDialog,
+          ),
+          IconButton(
+            tooltip: 'Nearby Hotels Map',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const HotelMapPage()),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Sign Out',
             icon: const Icon(Icons.logout_rounded),
