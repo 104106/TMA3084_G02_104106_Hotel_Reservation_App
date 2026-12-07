@@ -139,6 +139,15 @@ class _BookingFormPageState extends State<BookingFormPage> {
     }
   }
 
+  int get _estimatedNightlyTotal {
+    final roomRate = switch (_room) {
+      RoomPreference.single => 140,
+      RoomPreference.double => 180,
+      RoomPreference.family => 260,
+    };
+    return roomRate + (_breakfast ? 25 : 0);
+  }
+
   Future<void> _showGeminiConciergeDialog() async {
     final promptController = TextEditingController(
       text:
@@ -561,6 +570,48 @@ class _BookingFormPageState extends State<BookingFormPage> {
                         value: _breakfast,
                         onChanged: (bool value) =>
                             setState(() => _breakfast = value),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE6F4F1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFD9EAE6)),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(
+                                  Icons.payments_outlined,
+                                  color: Color(0xFF0F6B5B),
+                                  size: 20,
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Estimated Total',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF0F6B5B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              'RM $_estimatedNightlyTotal / night',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF0F6B5B),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
